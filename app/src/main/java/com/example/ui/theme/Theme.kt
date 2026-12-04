@@ -1,0 +1,97 @@
+package com.example.ui.theme
+
+import android.app.Activity
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Shapes
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.unit.dp
+import androidx.core.view.WindowCompat
+import com.example.data.UserRole
+
+private val GvpsShapes = Shapes(
+    extraSmall = RoundedCornerShape(8.dp),
+    small = RoundedCornerShape(12.dp),
+    medium = RoundedCornerShape(16.dp),
+    large = RoundedCornerShape(22.dp),
+    extraLarge = RoundedCornerShape(28.dp)
+)
+
+private fun buildTechColorScheme(accentRole: UserRole?) = darkColorScheme(
+    primary = accentRole?.let { roleAccentColor(it) } ?: StudentCyan,
+    onPrimary = accentRole?.let { roleOnAccentColor(it) } ?: StudentOnCyan,
+    primaryContainer = accentRole?.let { roleContainerColor(it) } ?: StudentCyanContainer,
+    onPrimaryContainer = TextPrimary,
+    secondary = when (accentRole) {
+        UserRole.ADMIN -> AdminAmber
+        UserRole.TEACHER -> StudentCyan
+        else -> TeacherEmerald
+    },
+    onSecondary = ObsidianCanvas,
+    secondaryContainer = when (accentRole) {
+        UserRole.ADMIN -> AdminAmberContainer
+        else -> ObsidianCardElevated
+    },
+    onSecondaryContainer = TextPrimary,
+    tertiary = AdminViolet,
+    onTertiary = Color.White,
+    tertiaryContainer = AdminVioletContainer,
+    onTertiaryContainer = TextPrimary,
+    background = ObsidianCanvas,
+    onBackground = TextPrimary,
+    surface = ObsidianSurface,
+    onSurface = TextPrimary,
+    surfaceVariant = ObsidianCard,
+    onSurfaceVariant = TextSecondary,
+    surfaceContainerLowest = ObsidianCanvas,
+    surfaceContainerLow = ObsidianSurface,
+    surfaceContainer = ObsidianCard,
+    surfaceContainerHigh = ObsidianCardElevated,
+    surfaceContainerHighest = Color(0xFF21314D),
+    outline = ObsidianBorder,
+    outlineVariant = ObsidianBorderBright,
+    error = StatusAbsent,
+    onError = Color.White,
+    errorContainer = StatusAbsentContainer,
+    onErrorContainer = Color(0xFFFFD9E0)
+)
+
+@Composable
+fun GvpsTechTheme(
+    accentRole: UserRole? = null,
+    content: @Composable () -> Unit
+) {
+    val colorScheme = buildTechColorScheme(accentRole)
+    val view = LocalView.current
+    if (!view.isInEditMode) {
+        SideEffect {
+            val window = (view.context as? Activity)?.window
+            if (window != null) {
+                WindowCompat.getInsetsController(window, view).apply {
+                    isAppearanceLightStatusBars = false
+                    isAppearanceLightNavigationBars = false
+                }
+            }
+        }
+    }
+
+    MaterialTheme(
+        colorScheme = colorScheme,
+        typography = GvpsTypography,
+        shapes = GvpsShapes,
+        content = content
+    )
+}
+
+@Composable
+fun MyApplicationTheme(
+    darkTheme: Boolean = true,
+    dynamicColor: Boolean = false,
+    content: @Composable () -> Unit
+) {
+    GvpsTechTheme(accentRole = null, content = content)
+}

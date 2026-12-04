@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">GVPS Portal</string>
+    <string name="default_school_name">Gulab Vishnu Public School</string>
+    <string name="default_school_motto">Where Humanity Matters • Estd. 2023</string>
+    <string name="default_academic_term">2026–2027</string>
+    <string name="notification_channel_deadlines_name">GVPS Deadlines &amp; Notices</string>
+    <string name="notification_channel_deadlines_desc">Important reminders for upcoming assignments and urgent school notices from Gulab Vishnu Public School.</string>
+</resources>

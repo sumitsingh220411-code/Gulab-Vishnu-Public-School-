@@ -1,0 +1,6 @@
+{
+  "name": "GVPS Portal",
+  "description": "Gulab Vishnu Public School portal with dedicated Student, Teacher, and Admin dashboards, school-issued User ID & password login, multi-year attendance history, notices, assignments, schedules, and messaging.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

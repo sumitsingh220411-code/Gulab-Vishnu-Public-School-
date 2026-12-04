@@ -1,0 +1,272 @@
+{
+  "entities": {
+    "AdminEntry": {
+      "title": "Admin Entry",
+      "description": "Trusted registry of promoted school administrators keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the administrator." },
+        "schoolUserId": { "type": "string", "description": "School-issued ID of the administrator." },
+        "fullName": { "type": "string", "description": "Administrator full name." },
+        "addedByUid": { "type": "string", "description": "UID of the admin who added this entry." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp when added (FieldValue.serverTimestamp())." }
+      },
+      "required": ["userId", "schoolUserId", "fullName", "addedByUid", "createdAt"]
+    },
+    "SchoolConfig": {
+      "title": "School Config",
+      "description": "School branding and active academic term settings.",
+      "type": "object",
+      "properties": {
+        "schoolName": { "type": "string", "description": "Display name of the school." },
+        "motto": { "type": "string", "description": "School motto or tagline." },
+        "academicTerm": { "type": "string", "description": "Current academic term label." },
+        "contactEmail": { "type": "string", "description": "Public school office contact email." },
+        "updatedByUid": { "type": "string", "description": "UID of admin who last updated branding." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": ["schoolName", "motto", "academicTerm", "contactEmail", "updatedByUid", "createdAt", "updatedAt"]
+    },
+    "RosterAccount": {
+      "title": "Roster Account",
+      "description": "School-issued user ID and hashed access passcode managed by school admins and claimed by students or faculty.",
+      "type": "object",
+      "properties": {
+        "schoolUserId": { "type": "string", "description": "Unique school-issued user ID matching the document ID." },
+        "fullName": { "type": "string", "description": "Full name on the school roster." },
+        "role": { "type": "string", "enum": ["STUDENT", "FACULTY", "ADMIN"], "description": "Assigned institutional role." },
+        "gradeSection": { "type": "string", "description": "Assigned class section for students (e.g. Grade 10-A)." },
+        "department": { "type": "string", "description": "Department or track label." },
+        "passcodeHash": { "type": "string", "description": "SHA-256 hex digest of salted schoolUserId and passcode." },
+        "claimTokenHash": { "type": "string", "description": "Submitted hash verified server-side during account claim." },
+        "status": { "type": "string", "enum": ["ACTIVE", "REVOKED"], "description": "Roster account status." },
+        "linkedUid": { "type": "string", "description": "Firebase Auth UID linked to this school ID, or empty if unclaimed." },
+        "createdByUid": { "type": "string", "description": "Admin UID who issued this roster entry." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": [
+        "schoolUserId", "fullName", "role", "gradeSection", "department",
+        "passcodeHash", "claimTokenHash", "status", "linkedUid",
+        "createdByUid", "createdAt", "updatedAt"
+      ]
+    },
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Authenticated user profile bound to Firebase Auth UID and verified against a school roster account.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID matching the document ID." },
+        "schoolUserId": { "type": "string", "description": "Verified school-issued user ID." },
+        "fullName": { "type": "string", "description": "User full name." },
+        "role": { "type": "string", "enum": ["STUDENT", "FACULTY", "ADMIN"], "description": "Verified role." },
+        "gradeSection": { "type": "string", "description": "Class section." },
+        "department": { "type": "string", "description": "Academic department." },
+        "active": { "type": "boolean", "description": "Whether account is active." },
+        "notificationsEnabled": { "type": "boolean", "description": "Deadline notification preference." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": [
+        "userId", "schoolUserId", "fullName", "role", "gradeSection",
+        "department", "active", "notificationsEnabled", "createdAt", "updatedAt"
+      ]
+    },
+    "ClassSchedule": {
+      "title": "Class Schedule",
+      "description": "Weekly scheduled class period for a grade section.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "description": "Subject or course title." },
+        "subjectCode": { "type": "string", "description": "Short subject code." },
+        "gradeSection": { "type": "string", "description": "Target grade and section." },
+        "dayOfWeek": { "type": "integer", "description": "Day of week (1=Mon .. 7=Sun)." },
+        "startTime": { "type": "string", "description": "Class start time label." },
+        "endTime": { "type": "string", "description": "Class end time label." },
+        "room": { "type": "string", "description": "Classroom or lab location." },
+        "teacherName": { "type": "string", "description": "Instructor name." },
+        "teacherUid": { "type": "string", "description": "Linked faculty UID if assigned." },
+        "createdByUid": { "type": "string", "description": "UID of faculty/admin creator." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": [
+        "title", "subjectCode", "gradeSection", "dayOfWeek", "startTime",
+        "endTime", "room", "teacherName", "teacherUid", "createdByUid",
+        "createdAt", "updatedAt"
+      ]
+    },
+    "Assignment": {
+      "title": "Assignment",
+      "description": "Upcoming academic assignment with deadline metadata.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "description": "Assignment title." },
+        "description": { "type": "string", "description": "Detailed instructions." },
+        "subject": { "type": "string", "description": "Subject name." },
+        "gradeSection": { "type": "string", "description": "Target grade section." },
+        "dueAtMillis": { "type": "integer", "description": "Deadline epoch milliseconds." },
+        "dueDateLabel": { "type": "string", "description": "Formatted due date string." },
+        "priority": { "type": "string", "enum": ["LOW", "MEDIUM", "HIGH"], "description": "Deadline urgency level." },
+        "teacherName": { "type": "string", "description": "Assigning teacher name." },
+        "createdByUid": { "type": "string", "description": "UID of creator." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": [
+        "title", "description", "subject", "gradeSection", "dueAtMillis",
+        "dueDateLabel", "priority", "teacherName", "createdByUid",
+        "createdAt", "updatedAt"
+      ]
+    },
+    "AssignmentProgress": {
+      "title": "Assignment Progress",
+      "description": "Per-student completion status and reminder toggle for an assignment.",
+      "type": "object",
+      "properties": {
+        "assignmentId": { "type": "string", "description": "Referenced assignment document ID." },
+        "status": { "type": "string", "enum": ["PENDING", "IN_PROGRESS", "SUBMITTED"], "description": "Student progress status." },
+        "reminderEnabled": { "type": "boolean", "description": "Whether local deadline reminder is active." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": ["assignmentId", "status", "reminderEnabled", "createdAt", "updatedAt"]
+    },
+    "AttendanceRecord": {
+      "title": "Attendance Record",
+      "description": "Per-class attendance entry recorded for a student.",
+      "type": "object",
+      "properties": {
+        "studentUid": { "type": "string", "description": "Linked student Firebase UID or empty string." },
+        "studentSchoolId": { "type": "string", "description": "Student school-issued user ID." },
+        "studentName": { "type": "string", "description": "Student display name." },
+        "gradeSection": { "type": "string", "description": "Student class section." },
+        "subject": { "type": "string", "description": "Class subject name." },
+        "dateLabel": { "type": "string", "description": "Session date string (YYYY-MM-DD)." },
+        "status": { "type": "string", "enum": ["PRESENT", "ABSENT", "LATE", "EXCUSED"], "description": "Attendance status." },
+        "remarks": { "type": "string", "description": "Optional teacher note." },
+        "recordedByUid": { "type": "string", "description": "UID of faculty/admin who recorded attendance." },
+        "recordedByName": { "type": "string", "description": "Name of recorder." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": [
+        "studentUid", "studentSchoolId", "studentName", "gradeSection",
+        "subject", "dateLabel", "status", "remarks", "recordedByUid",
+        "recordedByName", "createdAt", "updatedAt"
+      ]
+    },
+    "Notice": {
+      "title": "Notice",
+      "description": "Official school announcement or deadline notice.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "description": "Notice headline." },
+        "body": { "type": "string", "description": "Notice content body." },
+        "category": { "type": "string", "enum": ["ACADEMIC", "DEADLINE", "EVENT", "GENERAL"], "description": "Notice category." },
+        "priority": { "type": "string", "enum": ["NORMAL", "IMPORTANT", "URGENT"], "description": "Urgency level." },
+        "targetAudience": { "type": "string", "description": "ALL or specific gradeSection." },
+        "authorUid": { "type": "string", "description": "UID of author." },
+        "authorName": { "type": "string", "description": "Display name of author." },
+        "authorRole": { "type": "string", "enum": ["ADMIN", "FACULTY"], "description": "Role of notice author." },
+        "pinned": { "type": "boolean", "description": "Whether notice is pinned at top." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": [
+        "title", "body", "category", "priority", "targetAudience",
+        "authorUid", "authorName", "authorRole", "pinned",
+        "createdAt", "updatedAt"
+      ]
+    },
+    "MessageThread": {
+      "title": "Message Thread",
+      "description": "Direct communication thread between a student and a faculty member, monitored by school admins.",
+      "type": "object",
+      "properties": {
+        "studentUid": { "type": "string", "description": "Student Firebase Auth UID." },
+        "studentName": { "type": "string", "description": "Student name." },
+        "studentSchoolId": { "type": "string", "description": "Student school ID." },
+        "facultyUid": { "type": "string", "description": "Faculty Firebase Auth UID." },
+        "facultyName": { "type": "string", "description": "Faculty name." },
+        "facultySchoolId": { "type": "string", "description": "Faculty school ID." },
+        "subject": { "type": "string", "description": "Conversation subject." },
+        "participantUids": { "type": "array", "description": "Two-element list containing studentUid and facultyUid." },
+        "lastMessagePreview": { "type": "string", "description": "Short preview of latest message." },
+        "lastSenderName": { "type": "string", "description": "Name of latest sender." },
+        "flagged": { "type": "boolean", "description": "Moderation flag set by school admin." },
+        "status": { "type": "string", "enum": ["OPEN", "CLOSED"], "description": "Thread status." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": [
+        "studentUid", "studentName", "studentSchoolId", "facultyUid",
+        "facultyName", "facultySchoolId", "subject", "participantUids",
+        "lastMessagePreview", "lastSenderName", "flagged", "status",
+        "createdAt", "updatedAt"
+      ]
+    },
+    "ThreadMessage": {
+      "title": "Thread Message",
+      "description": "Individual message inside a student-faculty message thread.",
+      "type": "object",
+      "properties": {
+        "threadId": { "type": "string", "description": "Parent message thread ID." },
+        "senderUid": { "type": "string", "description": "Sender Firebase Auth UID." },
+        "senderName": { "type": "string", "description": "Sender display name." },
+        "senderRole": { "type": "string", "enum": ["STUDENT", "FACULTY", "ADMIN"], "description": "Role of sender." },
+        "body": { "type": "string", "description": "Message text content." },
+        "participantUids": { "type": "array", "description": "Denormalized participant UIDs for subcollection rules." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." }
+      },
+      "required": ["threadId", "senderUid", "senderName", "senderRole", "body", "participantUids", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminEntry" },
+      "description": "Promoted administrator records."
+    },
+    "/school_config/{configId}": {
+      "schema": { "$ref": "#/entities/SchoolConfig" },
+      "description": "School branding and academic term settings."
+    },
+    "/roster_accounts/{schoolUserId}": {
+      "schema": { "$ref": "#/entities/RosterAccount" },
+      "description": "Admin-managed school roster accounts with school-issued user IDs and salted passcode hashes."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Authenticated user profiles verified against the school roster."
+    },
+    "/users/{userId}/assignment_progress/{assignmentId}": {
+      "schema": { "$ref": "#/entities/AssignmentProgress" },
+      "description": "Per-student assignment status and deadline reminder preferences."
+    },
+    "/class_schedules/{scheduleId}": {
+      "schema": { "$ref": "#/entities/ClassSchedule" },
+      "description": "Weekly class schedule periods."
+    },
+    "/assignments/{assignmentId}": {
+      "schema": { "$ref": "#/entities/Assignment" },
+      "description": "Upcoming class assignments and deadlines."
+    },
+    "/attendance_records/{recordId}": {
+      "schema": { "$ref": "#/entities/AttendanceRecord" },
+      "description": "Per-class student attendance records."
+    },
+    "/notices/{noticeId}": {
+      "schema": { "$ref": "#/entities/Notice" },
+      "description": "Official school notices and announcements."
+    },
+    "/message_threads/{threadId}": {
+      "schema": { "$ref": "#/entities/MessageThread" },
+      "description": "Direct messaging threads between students and faculty."
+    },
+    "/message_threads/{threadId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ThreadMessage" },
+      "description": "Messages inside a student-faculty communication thread."
+    }
+  }
+}
